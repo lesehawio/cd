@@ -1,861 +1,1288 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <base target="_top">
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  <title>COMI Dashboard</title>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COMI | سامانه تحلیل و پایش عملکرد آموزشی</title>
+  <meta name="description" content="سامانه هوشمند مدیریت، پایش و تحلیل عملکرد آموزشی" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    /* ===================== Design Tokens ===================== */
+:root {
+  --bg: #080B14;
+  --card: #111726;
+  --card-2: #151E30;
+  --cyan: #19D7F2;
+  --blue: #477CFF;
+  --green: #42E6AD;
+  --purple: #A58BFF;
+  --red: #FF7189;
+  --text: #EDF3FF;
+  --text-2: #8793AD;
+  --border: rgba(135, 147, 173, 0.14);
+  --border-strong: rgba(135, 147, 173, 0.28);
+  --radius: 16px;
+  --radius-sm: 12px;
+  --shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  --shadow-soft: 0 4px 18px rgba(0, 0, 0, 0.25);
+  --font: "Vazirmatn", Tahoma, sans-serif;
+  --transition: 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
 
-    :root {
-      --bg: #0c0b18;
-      --panel: #151426;
-      --panel2: #1c1a32;
-      --border: #2a2745;
-      --purple: #9475ff;
-      --purple2: #6d4de6;
-      --text: #f3f0ff;
-      --muted: #9994b5;
-      --green: #4dd6a0;
-      --red: #ff7189;
-    }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Tahoma, Arial, sans-serif;
-    }
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
 
-    button, input {
-      font-family: inherit;
-    }
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 600px at 85% -10%, rgba(71, 124, 255, 0.10), transparent 60%),
+    radial-gradient(900px 500px at 10% 0%, rgba(25, 215, 242, 0.07), transparent 60%),
+    var(--bg);
+}
 
-    .layout {
-      display: flex;
-      min-height: 100vh;
-    }
+/* ===================== Header ===================== */
+.app-header {
+  position: sticky; top: 0; z-index: 50;
+  backdrop-filter: blur(14px);
+  background: rgba(8, 11, 20, 0.78);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner {
+  max-width: 1400px; margin: 0 auto;
+  padding: 14px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+}
+.brand { display: flex; align-items: center; gap: 14px; }
+.logo-wrap { display: grid; place-items: center; }
+.comi-logo { display: block; filter: drop-shadow(0 6px 18px rgba(25, 215, 242, 0.25)); }
+.brand-name {
+  font-size: 1.5rem; font-weight: 800; letter-spacing: 0.5px;
+  background: linear-gradient(120deg, var(--cyan), var(--blue));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.brand-sub { font-size: 0.82rem; color: var(--text-2); margin-top: 2px; }
 
-    .sidebar {
-      width: 250px;
-      background: #111020;
-      border-left: 1px solid var(--border);
-      padding: 28px 18px;
-      flex-shrink: 0;
-    }
+.header-actions { display: flex; align-items: center; gap: 12px; }
 
-    .logo {
-      font-size: 27px;
-      font-weight: bold;
-      letter-spacing: 2px;
-      color: #b7a4ff;
-      margin-bottom: 5px;
-    }
+/* Connection status */
+.conn-status {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 7px 14px; border-radius: 999px;
+  font-size: 0.8rem; border: 1px solid var(--border);
+  background: var(--card-2); color: var(--text-2);
+  transition: var(--transition);
+}
+.conn-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-2); transition: var(--transition); }
+.conn-status[data-state="connecting"] .conn-dot { background: var(--purple); animation: pulse 1.2s infinite; }
+.conn-status[data-state="ok"] { color: var(--green); border-color: rgba(66, 230, 173, 0.35); }
+.conn-status[data-state="ok"] .conn-dot { background: var(--green); box-shadow: 0 0 10px rgba(66, 230, 173, 0.7); }
+.conn-status[data-state="error"] { color: var(--red); border-color: rgba(255, 113, 137, 0.35); }
+.conn-status[data-state="error"] .conn-dot { background: var(--red); box-shadow: 0 0 10px rgba(255, 113, 137, 0.7); }
 
-    .logo-sub {
-      color: var(--muted);
-      font-size: 11px;
-      margin-bottom: 42px;
-      direction: ltr;
-      text-align: right;
-    }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.35;} }
 
-    .nav-title {
-      color: #77718f;
-      font-size: 11px;
-      margin: 24px 12px 12px;
-    }
+/* Refresh button */
+.btn-refresh {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 9px 18px; border-radius: 999px; cursor: pointer;
+  font-family: var(--font); font-size: 0.85rem; font-weight: 600;
+  color: #04121a;
+  background: linear-gradient(120deg, var(--cyan), var(--blue));
+  border: none; transition: var(--transition);
+  box-shadow: 0 6px 20px rgba(25, 215, 242, 0.25);
+}
+.btn-refresh:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(25, 215, 242, 0.35); }
+.btn-refresh:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.btn-refresh.spinning svg { animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 
-    .nav-item {
-      padding: 14px;
-      border-radius: 12px;
-      color: #c9c3e3;
-      background: rgba(148,117,255,.13);
-      border: 1px solid rgba(148,117,255,.18);
-      font-size: 13px;
-    }
+/* ===================== Main ===================== */
+.app-main { max-width: 1400px; margin: 0 auto; padding: 28px 24px 60px; }
 
-    .sidebar-footer {
-      margin-top: 70px;
-      color: #77718f;
-      font-size: 11px;
-      line-height: 2;
-    }
+.section-title {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 16px; margin-bottom: 22px; flex-wrap: wrap;
+}
+.section-title h2 { font-size: 1.35rem; font-weight: 700; }
+.section-title p { color: var(--text-2); font-size: 0.88rem; margin-top: 4px; }
+.last-update { font-size: 0.8rem; color: var(--text-2); }
 
-    .main {
-      flex: 1;
-      min-width: 0;
-      padding: 32px;
-    }
+/* ===================== Stat Cards ===================== */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 18px; margin-bottom: 24px;
+}
+.stat-card {
+  background: linear-gradient(160deg, var(--card), var(--card-2));
+  border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 20px; display: flex; align-items: flex-start; gap: 16px;
+  box-shadow: var(--shadow-soft);
+  transition: var(--transition);
+  position: relative; overflow: hidden;
+}
+.stat-card::after {
+  content: ""; position: absolute; inset: 0;
+  background: radial-gradient(280px 120px at 100% 0%, rgba(255,255,255,0.04), transparent 70%);
+  pointer-events: none;
+}
+.stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: var(--border-strong); }
+.stat-icon {
+  width: 52px; height: 52px; border-radius: 14px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  background: var(--card-2); border: 1px solid var(--border);
+}
+.stat-card[data-accent="cyan"] .stat-icon { color: var(--cyan); }
+.stat-card[data-accent="blue"] .stat-icon { color: var(--blue); }
+.stat-card[data-accent="green"] .stat-icon { color: var(--green); }
+.stat-card[data-accent="cyan"] .stat-value { color: var(--cyan); }
+.stat-card[data-accent="blue"] .stat-value { color: var(--blue); }
+.stat-card[data-accent="green"] .stat-value { color: var(--green); }
+.stat-body { display: flex; flex-direction: column; gap: 2px; }
+.stat-label { font-size: 0.82rem; color: var(--text-2); }
+.stat-value { font-size: 1.9rem; font-weight: 800; line-height: 1.2; }
+.stat-hint { font-size: 0.72rem; color: var(--text-2); margin-top: 2px; }
 
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      margin-bottom: 32px;
-    }
+/* ===================== Content Grid ===================== */
+.content-grid {
+  display: grid; grid-template-columns: 340px 1fr; gap: 18px;
+  align-items: start;
+}
 
-    h1 {
-      font-size: 25px;
-      margin: 0 0 9px;
-    }
+.panel {
+  background: linear-gradient(170deg, var(--card), var(--card-2));
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-soft);
+}
+.panel-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 20px 0;
+}
+.panel-head h3 { font-size: 1.02rem; font-weight: 700; }
+.badge {
+  font-size: 0.72rem; font-weight: 700; padding: 2px 10px;
+  border-radius: 999px; background: rgba(25, 215, 242, 0.12); color: var(--cyan);
+  border: 1px solid rgba(25, 215, 242, 0.3);
+}
 
-    .subtitle {
-      font-size: 12px;
-      color: var(--muted);
-    }
+/* Search */
+.search-box {
+  display: flex; align-items: center; gap: 8px;
+  margin: 16px 20px; padding: 10px 14px;
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text-2);
+  transition: var(--transition);
+}
+.search-box:focus-within { border-color: rgba(25, 215, 242, 0.5); }
+.search-box input {
+  flex: 1; background: transparent; border: none; outline: none;
+  color: var(--text); font-family: var(--font); font-size: 0.86rem;
+}
+.search-box input::placeholder { color: var(--text-2); }
 
-    .status {
-      background: rgba(77,214,160,.1);
-      color: var(--green);
-      border: 1px solid rgba(77,214,160,.2);
-      border-radius: 30px;
-      padding: 9px 14px;
-      font-size: 11px;
-      white-space: nowrap;
-    }
+/* Students list */
+.students-list { list-style: none; padding: 0 12px 16px; max-height: 62vh; overflow-y: auto; }
+.student-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 12px 14px; border-radius: var(--radius-sm); cursor: pointer;
+  border: 1px solid transparent; transition: var(--transition);
+  margin-bottom: 6px;
+}
+.student-item:hover { background: var(--card-2); border-color: var(--border); }
+.student-item.active {
+  background: linear-gradient(120deg, rgba(25,215,242,0.10), rgba(71,124,255,0.10));
+  border-color: rgba(25, 215, 242, 0.4);
+}
+.student-item .s-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.student-item .s-name { font-size: 0.9rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.student-item .s-sub { font-size: 0.72rem; color: var(--text-2); }
+.student-item .s-pct {
+  font-size: 0.8rem; font-weight: 700; flex: 0 0 auto;
+  padding: 3px 9px; border-radius: 999px;
+  background: rgba(66, 230, 173, 0.10); color: var(--green);
+  border: 1px solid rgba(66, 230, 173, 0.25);
+}
+.student-item .s-pct.na { background: rgba(135,147,173,0.10); color: var(--text-2); border-color: var(--border); }
+.students-empty { text-align: center; color: var(--text-2); font-size: 0.85rem; padding: 20px; }
 
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 17px;
-      margin-bottom: 25px;
-    }
+/* ===================== Profile Panel ===================== */
+.profile-panel { padding: 0 0 20px; min-height: 400px; }
+.profile-placeholder {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 14px; padding: 80px 30px; color: var(--text-2); text-align: center;
+}
+.profile-placeholder svg { opacity: 0.5; }
 
-    .stat-card {
-      background: linear-gradient(140deg, #1d1a37, #151426);
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      padding: 23px;
-      min-height: 130px;
-    }
+.profile-content { padding: 22px; }
+.profile-head { display: flex; align-items: center; gap: 16px; margin-bottom: 22px; }
+.avatar {
+  width: 56px; height: 56px; border-radius: 16px; flex: 0 0 auto;
+  display: grid; place-items: center; font-weight: 800; font-size: 1.3rem;
+  color: #04121a; text-transform: uppercase;
+  background: linear-gradient(120deg, var(--cyan), var(--blue));
+  box-shadow: 0 8px 22px rgba(25, 215, 242, 0.25);
+}
+.profile-head h3 { font-size: 1.2rem; font-weight: 700; }
+.profile-head p { font-size: 0.82rem; color: var(--text-2); margin-top: 3px; }
 
-    .stat-label {
-      color: var(--muted);
-      font-size: 12px;
-      margin-bottom: 18px;
-    }
+.profile-metrics {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  margin-bottom: 22px;
+}
+.metric {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 14px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.metric span { font-size: 0.74rem; color: var(--text-2); }
+.metric strong { font-size: 1.15rem; font-weight: 700; color: var(--text); }
 
-    .stat-value {
-      font-size: 29px;
-      font-weight: bold;
-      color: #c2b1ff;
-    }
+/* Chart */
+.chart-card, .table-card {
+  background: var(--bg); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); padding: 16px;
+  margin-bottom: 16px;
+}
+.chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.chart-head h4 { font-size: 0.95rem; font-weight: 700; }
+.chart-hint { font-size: 0.72rem; color: var(--text-2); }
+.chart-wrap { position: relative; width: 100%; height: 260px; }
+.chart-wrap canvas { width: 100%; height: 100%; display: block; }
 
-    .stat-note {
-      color: #77718f;
-      font-size: 10px;
-      margin-top: 8px;
-    }
+/* Table */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.history-table { width: 100%; border-collapse: collapse; min-width: 420px; }
+.history-table th, .history-table td {
+  padding: 10px 12px; text-align: right; font-size: 0.84rem;
+  border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+.history-table th { color: var(--text-2); font-weight: 600; font-size: 0.78rem; }
+.history-table tbody tr:hover { background: var(--card-2); }
+.history-table .na { color: var(--text-2); font-style: italic; }
+.pct-pill {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.76rem; font-weight: 700;
+  background: rgba(66, 230, 173, 0.10); color: var(--green);
+  border: 1px solid rgba(66, 230, 173, 0.25);
+}
+.pct-pill.warn { background: rgba(255,113,137,0.10); color: var(--red); border-color: rgba(255,113,137,0.25); }
 
-    .content-grid {
-      display: grid;
-      grid-template-columns: minmax(260px, .85fr) minmax(0, 1.8fr);
-      gap: 18px;
-    }
+/* ===================== Toast ===================== */
+.toast {
+  position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 120%);
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 13px 20px; border-radius: var(--radius-sm);
+  background: #1a0f14; border: 1px solid rgba(255, 113, 137, 0.4);
+  color: var(--red); font-size: 0.86rem; font-weight: 500;
+  box-shadow: var(--shadow); z-index: 100;
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toast.show { transform: translate(-50%, 0); }
+.toast.ok { background: #0d1a15; border-color: rgba(66, 230, 173, 0.4); color: var(--green); }
 
-    .panel {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 17px;
-      padding: 22px;
-      min-width: 0;
-    }
+/* ===================== Logo Animations ===================== */
+.logo-float { animation: floatY 3.4s ease-in-out infinite; transform-origin: center; }
+@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.logo-eyes { animation: blink 4.5s infinite; transform-origin: center; }
+@keyframes blink { 0%,94%,100% { transform: scaleY(1); } 96% { transform: scaleY(0.12); } }
 
-    .panel-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 19px;
-    }
+/* ===================== Responsive ===================== */
+@media (max-width: 1080px) {
+  .content-grid { grid-template-columns: 300px 1fr; }
+  .profile-metrics { grid-template-columns: repeat(2, 1fr); }
+}
 
-    h2 {
-      font-size: 15px;
-      margin: 0;
-    }
+@media (max-width: 880px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .content-grid { grid-template-columns: 1fr; }
+  .students-panel { order: 2; }
+  .profile-panel { order: 1; }
+  .students-list { max-height: 40vh; }
+}
 
-    .count {
-      color: var(--muted);
-      font-size: 11px;
-    }
+@media (max-width: 640px) {
+  .header-inner { padding: 12px 16px; flex-wrap: wrap; gap: 10px; }
+  .brand-name { font-size: 1.2rem; }
+  .brand-sub { font-size: 0.72rem; }
+  .comi-logo { width: 54px; height: 54px; }
+  .header-actions { width: 100%; justify-content: space-between; }
+  .btn-refresh span { display: none; }
+  .btn-refresh { padding: 10px; }
+  .app-main { padding: 20px 14px 50px; }
+  .section-title h2 { font-size: 1.15rem; }
+  .profile-content { padding: 16px; }
+  .profile-metrics { grid-template-columns: repeat(2, 1fr); }
+  .chart-wrap { height: 220px; }
+}
 
-    .search {
-      width: 100%;
-      background: #0f0e1c;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      color: white;
-      outline: none;
-      margin-bottom: 15px;
-      font-size: 12px;
-    }
-
-    .search:focus {
-      border-color: var(--purple);
-    }
-
-    .student-list {
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      max-height: 530px;
-      overflow-y: auto;
-    }
-
-    .student {
-      background: var(--panel2);
-      border: 1px solid transparent;
-      padding: 14px;
-      border-radius: 11px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      transition: .2s;
-    }
-
-    .student:hover, .student.active {
-      border-color: var(--purple);
-      background: #282244;
-    }
-
-    .student-name {
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .student-exams {
-      color: var(--muted);
-      font-size: 10px;
-      margin-top: 6px;
-    }
-
-    .student-score {
-      color: var(--green);
-      font-size: 12px;
-      direction: ltr;
-    }
-
-    .empty {
-      color: var(--muted);
-      text-align: center;
-      padding: 35px 10px;
-      font-size: 12px;
-    }
-
-    .profile-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 22px;
-    }
-
-    .profile-name {
-      font-size: 20px;
-      font-weight: bold;
-    }
-
-    .profile-tag {
-      background: rgba(148,117,255,.13);
-      color: #b9a7ff;
-      border-radius: 30px;
-      padding: 8px 13px;
-      font-size: 10px;
-    }
-
-    .profile-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-bottom: 22px;
-    }
-
-    .mini-stat {
-      background: var(--panel2);
-      border-radius: 12px;
-      padding: 15px 10px;
-    }
-
-    .mini-label {
-      font-size: 10px;
-      color: var(--muted);
-      margin-bottom: 12px;
-    }
-
-    .mini-value {
-      font-size: 20px;
-      font-weight: bold;
-      color: #c1adff;
-    }
-
-    .chart-box {
-      background: #111020;
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 17px;
-      margin-bottom: 20px;
-    }
-
-    .chart-title {
-      font-size: 12px;
-      margin-bottom: 15px;
-    }
-
-    canvas {
-      width: 100%;
-      height: 190px;
-      display: block;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 11px;
-      white-space: nowrap;
-    }
-
-    th {
-      color: var(--muted);
-      text-align: right;
-      padding: 13px 10px;
-      border-bottom: 1px solid var(--border);
-      font-weight: normal;
-    }
-
-    td {
-      padding: 14px 10px;
-      border-bottom: 1px solid #25223c;
-    }
-
-    .good {
-      color: var(--green);
-    }
-
-    .loading {
-      text-align: center;
-      padding: 80px 10px;
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .error {
-      color: var(--red);
-      text-align: center;
-      padding: 25px;
-      font-size: 12px;
-    }
-
-    .back-btn {
-      display: none;
-      background: var(--panel2);
-      border: 1px solid var(--border);
-      color: white;
-      padding: 10px 14px;
-      border-radius: 9px;
-      cursor: pointer;
-      font-size: 11px;
-      margin-bottom: 15px;
-    }
-
-    @media(max-width: 850px) {
-      .sidebar {
-        width: 75px;
-        padding: 25px 10px;
-      }
-
-      .logo {
-        font-size: 17px;
-        text-align: center;
-      }
-
-      .logo-sub, .nav-title, .nav-item span,
-      .sidebar-footer {
-        display: none;
-      }
-
-      .nav-item {
-        text-align: center;
-        font-size: 20px;
-      }
-
-      .main {
-        padding: 22px 15px;
-      }
-
-      .content-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media(max-width: 520px) {
-      .stats {
-        grid-template-columns: 1fr;
-      }
-
-      .stat-card {
-        min-height: 105px;
-      }
-
-      .profile-stats {
-        grid-template-columns: repeat(3, 1fr);
-      }
-
-      h1 {
-        font-size: 19px;
-      }
-
-      .status {
-        font-size: 9px;
-      }
-    }
   </style>
 </head>
-
 <body>
-
-<div class="layout">
-
-  <aside class="sidebar">
-    <div class="logo">COMI</div>
-    <div class="logo-sub">STUDENT ANALYTICS</div>
-
-    <div class="nav-title">MAIN MENU</div>
-    <div class="nav-item">◈ <span>داشبورد اصلی</span></div>
-
-    <div class="nav-title">SYSTEM</div>
-    <div class="nav-item">◎ <span>مدیریت دانش‌آموزان</span></div>
-
-    <div class="sidebar-footer">
-      COMI Analytics<br>
-      Version 1.0
-    </div>
-  </aside>
-
-  <main class="main">
-
-    <header class="topbar">
-      <div>
-        <h1>داشبورد تحلیلی</h1>
-        <div class="subtitle">
-          مدیریت و تحلیل عملکرد دانش‌آموزان
+  <!-- ===== Header ===== -->
+  <header class="app-header" id="appHeader">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="logo-wrap" id="logoWrap">
+          <!-- SVG LOGO (placeholder – replace with original COMI SVG) -->
+          <svg class="comi-logo" viewBox="0 0 120 120" width="72" height="72" aria-label="COMI Logo" role="img">
+            <defs>
+              <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#477CFF"/>
+                <stop offset="100%" stop-color="#19D7F2"/>
+              </linearGradient>
+              <linearGradient id="capGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#19D7F2"/>
+                <stop offset="100%" stop-color="#477CFF"/>
+              </linearGradient>
+            </defs>
+            <!-- floating group -->
+            <g class="logo-float">
+              <!-- body -->
+              <rect x="22" y="42" width="76" height="58" rx="16" fill="url(#bodyGrad)"/>
+              <!-- screen -->
+              <rect x="32" y="52" width="56" height="34" rx="9" fill="#080B14"/>
+              <!-- eyes -->
+              <g class="logo-eyes">
+                <circle cx="48" cy="69" r="4.5" fill="#42E6AD"/>
+                <circle cx="72" cy="69" r="4.5" fill="#42E6AD"/>
+              </g>
+              <!-- mouth -->
+              <rect x="52" y="78" width="16" height="3" rx="1.5" fill="#19D7F2" opacity="0.7"/>
+              <!-- graduation cap -->
+              <g>
+                <polygon points="60,14 92,28 60,42 28,28" fill="url(#capGrad)"/>
+                <rect x="56" y="40" width="8" height="6" fill="#477CFF"/>
+                <line x1="92" y1="28" x2="92" y2="44" stroke="#42E6AD" stroke-width="2.4" stroke-linecap="round"/>
+                <circle cx="92" cy="47" r="3.4" fill="#42E6AD"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 class="brand-name">COMI</h1>
+          <p class="brand-sub">سامانه تحلیل و پایش عملکرد آموزشی</p>
         </div>
       </div>
 
-      <div class="status">● اتصال برقرار است</div>
-    </header>
-
-    <div id="dashboard">
-
-      <div class="loading">در حال دریافت اطلاعات COMI ...</div>
-
+      <div class="header-actions">
+        <div class="conn-status" id="connStatus" data-state="connecting" title="وضعیت اتصال">
+          <span class="conn-dot"></span>
+          <span class="conn-text" id="connText">در حال اتصال…</span>
+        </div>
+        <button class="btn-refresh" id="btnRefresh" type="button" aria-label="بروزرسانی اطلاعات">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 4 23 10 17 10"/>
+            <polyline points="1 20 1 14 7 14"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          <span>بروزرسانی</span>
+        </button>
+      </div>
     </div>
+  </header>
 
-  </main>
-
-</div>
-
-<script>
-
-let dashboardData = null;
-let selectedStudent = null;
-
-function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, char => ({
-    '&': '&amp;',
-    '<': '&lt;',
-    '>': '&gt;',
-    '"': '&quot;',
-    "'": '&#39;'
-  })[char]);
-}
-
-function number(value, decimals = 1) {
-  return Number(value || 0).toFixed(decimals);
-}
-
-function loadDashboard() {
-  google.script.run
-    .withSuccessHandler(data => {
-      dashboardData = data;
-      renderDashboard();
-    })
-    .withFailureHandler(error => {
-      document.getElementById('dashboard').innerHTML =
-        '<div class="error">خطا در دریافت اطلاعات: ' +
-        escapeHTML(error.message) + '</div>';
-    })
-    .getDashboardData();
-}
-
-function renderDashboard() {
-
-  const data = dashboardData;
-
-  document.getElementById('dashboard').innerHTML = `
-
-    <section class="stats">
-
-      <div class="stat-card">
-        <div class="stat-label">تعداد دانش‌آموزان</div>
-        <div class="stat-value">${data.studentCount}</div>
-        <div class="stat-note">دانش‌آموزان ثبت‌شده در سیستم</div>
+  <!-- ===== Main ===== -->
+  <main class="app-main">
+    <!-- Dashboard title -->
+    <section class="section-title">
+      <div>
+        <h2>نمای کلی عملکرد</h2>
+        <p>گزارش زنده آزمون‌ها و پرونده‌های دانش‌آموزان</p>
       </div>
-
-      <div class="stat-card">
-        <div class="stat-label">تعداد کل آزمون‌ها</div>
-        <div class="stat-value">${data.totalExams}</div>
-        <div class="stat-note">مجموع آزمون‌های ثبت‌شده</div>
-      </div>
-
-      <div class="stat-card">
-        <div class="stat-label">میانگین عملکرد</div>
-        <div class="stat-value">${number(data.averagePercentage)}%</div>
-        <div class="stat-note">میانگین درصد عملکرد دانش‌آموزان</div>
-      </div>
-
+      <div class="last-update" id="lastUpdate">آخرین بروزرسانی: —</div>
     </section>
 
+    <!-- Stat cards -->
+    <section class="stats-grid" aria-label="کارت‌های آماری">
+      <article class="stat-card" data-accent="cyan">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="stat-body">
+          <span class="stat-label">تعداد دانش‌آموزان</span>
+          <strong class="stat-value" id="statStudents">—</strong>
+          <span class="stat-hint">اعضای فعال سامانه</span>
+        </div>
+      </article>
+
+      <article class="stat-card" data-accent="blue">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <div class="stat-body">
+          <span class="stat-label">تعداد کل آزمون‌ها</span>
+          <strong class="stat-value" id="statExams">—</strong>
+          <span class="stat-hint">مجموع آزمون‌های ثبت‌شده</span>
+        </div>
+      </article>
+
+      <article class="stat-card" data-accent="green">
+        <div class="stat-icon">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/>
+          </svg>
+        </div>
+        <div class="stat-body">
+          <span class="stat-label">میانگین عملکرد</span>
+          <strong class="stat-value" id="statAvg">—</strong>
+          <span class="stat-hint">میانگین درصد دانش‌آموزان</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- Content grid: students list + profile -->
     <section class="content-grid">
+      <!-- Students panel -->
+      <aside class="panel students-panel">
+        <div class="panel-head">
+          <h3>دانش‌آموزان</h3>
+          <span class="badge" id="studentsCountBadge">0</span>
+        </div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input type="search" id="searchInput" placeholder="جست‌وجوی نام دانش‌آموز…" autocomplete="off" />
+        </div>
+        <ul class="students-list" id="studentsList" role="listbox" aria-label="فهرست دانش‌آموزان"></ul>
+        <div class="students-empty" id="studentsEmpty" hidden>دانش‌آموزی یافت نشد.</div>
+      </aside>
 
-      <div class="panel">
-
-        <div class="panel-header">
-          <h2>دانش‌آموزان</h2>
-          <span class="count">${data.studentCount} نفر</span>
+      <!-- Profile panel -->
+      <section class="panel profile-panel" id="profilePanel">
+        <div class="profile-placeholder" id="profilePlaceholder">
+          <svg viewBox="0 0 24 24" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>
+          </svg>
+          <p>برای مشاهده پرونده تحلیلی، یک دانش‌آموز را از فهرست انتخاب کنید.</p>
         </div>
 
-        <input
-          class="search"
-          id="studentSearch"
-          placeholder="جست‌وجوی نام دانش‌آموز..."
-          oninput="filterStudents()"
-        >
+        <div class="profile-content" id="profileContent" hidden>
+          <div class="profile-head">
+            <div class="avatar" id="profileAvatar">—</div>
+            <div>
+              <h3 id="profileName">—</h3>
+              <p id="profileMeta">—</p>
+            </div>
+          </div>
 
-        <div class="student-list" id="studentList"></div>
+          <div class="profile-metrics">
+            <div class="metric"><span>تعداد آزمون</span><strong id="mExamCount">—</strong></div>
+            <div class="metric"><span>میانگین درصد</span><strong id="mAvgPct">—</strong></div>
+            <div class="metric"><span>بهترین نمره</span><strong id="mBest">—</strong></div>
+            <div class="metric"><span>آخرین نمره</span><strong id="mLast">—</strong></div>
+          </div>
 
-      </div>
+          <div class="chart-card">
+            <div class="chart-head">
+              <h4>روند نمرات</h4>
+              <span class="chart-hint">بر اساس ترتیب آزمون‌ها</span>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="scoreChart" aria-label="نمودار روند نمرات" role="img"></canvas>
+            </div>
+          </div>
 
-      <div class="panel">
-
-        <div id="profileArea">
-          <div class="empty">
-            <div style="font-size:35px;margin-bottom:15px">◎</div>
-            برای مشاهده پرونده تحلیلی، یک دانش‌آموز را انتخاب کن.
+          <div class="table-card">
+            <div class="chart-head">
+              <h4>تاریخچه آزمون‌ها</h4>
+            </div>
+            <div class="table-scroll">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>ردیف</th>
+                    <th>تاریخ آزمون</th>
+                    <th>نمره</th>
+                    <th>درصد</th>
+                  </tr>
+                </thead>
+                <tbody id="historyBody"></tbody>
+              </table>
+            </div>
           </div>
         </div>
-
-      </div>
-
+      </section>
     </section>
-  `;
+  </main>
 
-  renderStudentList(data.students);
+  <!-- ===== Toast / Error ===== -->
+  <div class="toast" id="toast" role="alert" aria-live="polite"></div>
 
-  if (selectedStudent) {
-    const student = data.students.find(
-      item => item.name === selectedStudent
-    );
+  <script src="js/config.js">/* ============================================================
+   COMI – Configuration
+   ============================================================ */
+window.COMI_CONFIG = Object.freeze({
+  API_BASE: "https://script.google.com/macros/s/AKfycbzQiAxeyBCNsDPcOvFpNiJNnDZXeCKTtvNIR1C74cQu5MtBtsbmpOspKopsLTMDSyoD/exec",
+  ACTIONS: {
+    STUDENTS: "students",
+    PROFILE: "profile"
+  },
+  FETCH_TIMEOUT_MS: 20000,
+  REFRESH_INTERVAL_MS: 0 // 0 = manual only
+});</script>
+  <script src="js/api.js">/* ============================================================
+   COMI – API layer
+   Handles all network communication with Google Apps Script.
+   ============================================================ */
+(function (global) {
+  "use strict";
 
-    if (student) renderProfile(student);
-  }
-}
+  const { API_BASE, ACTIONS, FETCH_TIMEOUT_MS } = global.COMI_CONFIG;
 
-function renderStudentList(students) {
-
-  const container = document.getElementById('studentList');
-
-  if (!students.length) {
-    container.innerHTML =
-      '<div class="empty">هنوز دانش‌آموزی ثبت نشده است.</div>';
-    return;
-  }
-
-  container.innerHTML = students.map(student => `
-
-    <div
-      class="student ${selectedStudent === student.name ? 'active' : ''}"
-      data-name="${escapeHTML(student.name)}"
-      onclick="selectStudent('${encodeURIComponent(student.name)}')"
-    >
-
-      <div>
-        <div class="student-name">
-          ${escapeHTML(student.name)}
-        </div>
-
-        <div class="student-exams">
-          ${student.examCount} آزمون ثبت‌شده
-        </div>
-      </div>
-
-      <div class="student-score">
-        ${number(student.averagePercentage)}%
-      </div>
-
-    </div>
-
-  `).join('');
-}
-
-function filterStudents() {
-
-  const query = document.getElementById('studentSearch')
-    .value.toLowerCase().trim();
-
-  const filtered = dashboardData.students.filter(student =>
-    student.name.toLowerCase().includes(query)
-  );
-
-  renderStudentList(filtered);
-}
-
-function selectStudent(encodedName) {
-
-  const name = decodeURIComponent(encodedName);
-
-  const student = dashboardData.students.find(
-    item => item.name === name
-  );
-
-  if (!student) return;
-
-  selectedStudent = name;
-
-  renderStudentList(
-    dashboardData.students.filter(student =>
-      student.name.toLowerCase().includes(
-        document.getElementById('studentSearch').value.toLowerCase().trim()
-      )
-    )
-  );
-
-  renderProfile(student);
-}
-
-function renderProfile(student) {
-
-  const area = document.getElementById('profileArea');
-
-  area.innerHTML = `
-
-    <button class="back-btn" onclick="showAllStudents()">
-      ← بازگشت
-    </button>
-
-    <div class="profile-top">
-      <div class="profile-name">
-        ${escapeHTML(student.name)}
-      </div>
-
-      <div class="profile-tag">پرونده تحلیلی دانش‌آموز</div>
-    </div>
-
-    <div class="profile-stats">
-
-      <div class="mini-stat">
-        <div class="mini-label">تعداد آزمون‌ها</div>
-        <div class="mini-value">${student.examCount}</div>
-      </div>
-
-      <div class="mini-stat">
-        <div class="mini-label">میانگین درصد</div>
-        <div class="mini-value">${number(student.averagePercentage)}%</div>
-      </div>
-
-      <div class="mini-stat">
-        <div class="mini-label">بهترین نمره</div>
-        <div class="mini-value">${student.bestScore}</div>
-      </div>
-
-    </div>
-
-    <div class="chart-box">
-      <div class="chart-title">روند نمرات آزمون‌ها</div>
-      <canvas id="scoreChart"></canvas>
-    </div>
-
-    <div class="panel-header">
-      <h2>تاریخچه آزمون‌ها</h2>
-      <span class="count">${student.history.length} رکورد</span>
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>ردیف</th>
-            <th>تاریخ آزمون</th>
-            <th>نمره</th>
-            <th>درصد</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          ${student.history.map((exam, index) => `
-
-            <tr>
-              <td>${index + 1}</td>
-              <td>${escapeHTML(exam.date)}</td>
-              <td>${escapeHTML(exam.score)} از ${escapeHTML(exam.total)}</td>
-              <td class="good">${escapeHTML(exam.percentage)}</td>
-            </tr>
-
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-
-  `;
-
-  drawChart(student);
-}
-
-function drawChart(student) {
-
-  const canvas = document.getElementById('scoreChart');
-
-  if (!canvas) return;
-
-  const rect = canvas.getBoundingClientRect();
-  const width = Math.max(rect.width, 250);
-  const height = 190;
-  const ratio = window.devicePixelRatio || 1;
-
-  canvas.width = width * ratio;
-  canvas.height = height * ratio;
-
-  const ctx = canvas.getContext('2d');
-
-  ctx.scale(ratio, ratio);
-
-  const values = student.history.map(exam =>
-    Number(exam.score) || 0
-  );
-
-  const maximum = Math.max(
-    1,
-    ...student.history.map(exam => Number(exam.total) || 0)
-  );
-
-  const left = 32;
-  const right = width - 18;
-  const top = 18;
-  const bottom = height - 32;
-
-  const chartHeight = bottom - top;
-  const chartWidth = right - left;
-
-  ctx.font = '10px Tahoma';
-  ctx.textAlign = 'right';
-
-  for (let i = 0; i <= 4; i++) {
-
-    const y = top + chartHeight * i / 4;
-
-    ctx.strokeStyle = '#292640';
-    ctx.lineWidth = 1;
-
-    ctx.beginPath();
-    ctx.moveTo(left, y);
-    ctx.lineTo(right, y);
-    ctx.stroke();
-
-    ctx.fillStyle = '#918ba9';
-
-    ctx.fillText(
-      number(maximum * (1 - i / 4), 0),
-      left - 7,
-      y + 3
-    );
+  class ApiError extends Error {
+    constructor(message, code, cause) {
+      super(message);
+      this.name = "ApiError";
+      this.code = code || "UNKNOWN";
+      this.cause = cause;
+    }
   }
 
-  if (!values.length) return;
+  function buildUrl(params) {
+    const url = new URL(API_BASE);
+    Object.entries(params).forEach(([k, v]) => url.searchParams.set(k, v));
+    return url.toString();
+  }
 
-  const points = values.map((value, index) => {
+  async function fetchJson(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
 
-    const x = values.length === 1
-      ? (left + right) / 2
-      : left + chartWidth * index / (values.length - 1);
+    let response;
+    try {
+      response = await fetch(url, {
+        method: "GET",
+        redirect: "follow",
+        signal: controller.signal,
+        headers: { "Accept": "application/json" }
+      });
+    } catch (err) {
+      clearTimeout(timer);
+      if (err.name === "AbortError") {
+        throw new ApiError("زمان انتظار برای پاسخ سرور به پایان رسید.", "TIMEOUT", err);
+      }
+      throw new ApiError(
+        "خطا در برقراری ارتباط با سرور. احتمالاً دسترسی CORS مسدود است یا اتصال اینترنت برقرار نیست.",
+        "NETWORK_OR_CORS",
+        err
+      );
+    } finally {
+      clearTimeout(timer);
+    }
 
-    const y = bottom - (value / maximum) * chartHeight;
+    if (!response.ok) {
+      throw new ApiError(`پاسخ نامعتبر از سرور (کد ${response.status}).`, "HTTP_ERROR");
+    }
 
-    return {x, y};
+    let data;
+    try {
+      data = await response.json();
+    } catch (err) {
+      throw new ApiError("پاسخ دریافتی JSON معتبر نیست.", "INVALID_JSON", err);
+    }
+
+    if (!data || typeof data !== "object") {
+      throw new ApiError("ساختار پاسخ دریافتی معتبر نیست.", "INVALID_SHAPE");
+    }
+    if (data.success === false) {
+      throw new ApiError(data.message || "سرور درخواست را رد کرد (success:false).", "API_REJECTED");
+    }
+    return data;
+  }
+
+  async function getStudents() {
+    const data = await fetchJson(buildUrl({ action: ACTIONS.STUDENTS }));
+    if (!Array.isArray(data.data)) {
+      throw new ApiError("فهرست دانش‌آموزان در پاسخ وجود ندارد یا آرایه نیست.", "INVALID_STUDENTS");
+    }
+    return data.data.filter((n) => typeof n === "string" && n.trim() !== "").map((n) => n.trim());
+  }
+
+  async function getProfile(name) {
+    const data = await fetchJson(buildUrl({ action: ACTIONS.PROFILE, name }));
+    if (!data.data || typeof data.data !== "object") {
+      throw new ApiError(`پرونده دانش‌آموز «${name}» دریافت نشد.`, "INVALID_PROFILE");
+    }
+    return data.data;
+  }
+
+  /**
+   * Get all profiles in parallel. Each individual failure is isolated so a
+   * single broken profile doesn't kill the whole dashboard.
+   * @returns {Promise<{profiles: object[], errors: {name:string,error:ApiError}[]}>}
+   */
+  async function getAllProfiles(names) {
+    const results = await Promise.allSettled(names.map((n) => getProfile(n)));
+    const profiles = [];
+    const errors = [];
+    results.forEach((r, i) => {
+      if (r.status === "fulfilled") profiles.push(r.value);
+      else errors.push({ name: names[i], error: r.reason });
+    });
+    return { profiles, errors };
+  }
+
+  global.COMI_API = Object.freeze({
+    ApiError,
+    getStudents,
+    getProfile,
+    getAllProfiles
   });
+})(window);</script>
+  <script src="js/state.js">/* ============================================================
+   COMI – Centralized state store with simple pub/sub.
+   ============================================================ */
+(function (global) {
+  "use strict";
 
-  ctx.beginPath();
+  const listeners = new Set();
 
-  points.forEach((point, index) => {
-    if (index === 0) ctx.moveTo(point.x, point.y);
-    else ctx.lineTo(point.x, point.y);
+  const state = {
+    connection: "idle", // idle | connecting | ok | error
+    loading: false,
+    lastUpdated: null,
+    rawStudents: [], // [{ name, profile }]
+    errors: [], // [{ name, message }]
+    selectedName: null,
+    searchQuery: "",
+    globalError: null
+  };
+
+  function get() { return state; }
+
+  function subscribe(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  }
+
+  function emit() { listeners.forEach((fn) => fn(state)); }
+
+  function patch(partial) { Object.assign(state, partial); emit(); }
+
+  /* ---------- Derived selectors ---------- */
+
+  function getFilteredStudents() {
+    const q = state.searchQuery.trim().toLowerCase();
+    return state.rawStudents.filter((s) => !q || s.name.toLowerCase().includes(q));
+  }
+
+  function getSelectedProfile() {
+    const entry = state.rawStudents.find((s) => s.name === state.selectedName);
+    return entry ? entry.profile : null;
+  }
+
+  function getStats() {
+    const list = state.rawStudents;
+    const studentCount = list.length;
+
+    // total exams: sum of examCount (only valid numbers)
+    let totalExams = null;
+    let examSum = 0;
+    let examValid = false;
+    list.forEach((s) => {
+      const c = Number(s.profile?.examCount);
+      if (Number.isFinite(c) && c >= 0) { examSum += c; examValid = true; }
+    });
+    if (examValid) totalExams = examSum;
+
+    // average percentage: average of valid averagePercentage values
+    const pcts = list
+      .map((s) => Number(s.profile?.averagePercentage))
+      .filter((n) => Number.isFinite(n));
+    const avgPct = pcts.length
+      ? pcts.reduce((a, b) => a + b, 0) / pcts.length
+      : null;
+
+    return { studentCount, totalExams, avgPct };
+  }
+
+  global.COMI_STATE = Object.freeze({
+    get, subscribe, patch,
+    getFilteredStudents, getSelectedProfile, getStats
   });
+})(window);</script>
+  <script src="js/ui.js">/* ============================================================
+   COMI – UI rendering layer.
+   ============================================================ */
+(function (global) {
+  "use strict";
 
-  ctx.strokeStyle = '#a48aff';
-  ctx.lineWidth = 3;
-  ctx.lineJoin = 'round';
-  ctx.stroke();
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-  points.forEach((point, index) => {
+  /* ---------- helpers ---------- */
 
-    ctx.beginPath();
-    ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+  function faNum(n, digits = 0) {
+    if (n === null || n === undefined || Number.isNaN(n)) return "—";
+    const fixed = Number(n).toFixed(digits);
+    // Use Persian locale digits but keep it simple / reliable.
+    try { return Number(fixed).toLocaleString("fa-IR", { maximumFractionDigits: digits }); }
+    catch { return fixed; }
+  }
 
-    ctx.fillStyle = '#b7a1ff';
-    ctx.fill();
+  function fmtPct(n) {
+    if (n === null || n === undefined || Number.isNaN(n)) return "—";
+    return `${faNum(n, 1)}٪`;
+  }
 
-    ctx.fillStyle = '#ffffff';
-    ctx.textAlign = 'center';
-    ctx.fillText(
-      values[index],
-      point.x,
-      point.y - 12
-    );
+  function fmtTime(ts) {
+    if (!ts) return "—";
+    try {
+      return new Intl.DateTimeFormat("fa-IR", {
+        dateStyle: "short", timeStyle: "medium"
+      }).format(ts);
+    } catch { return "—"; }
+  }
 
-    ctx.fillStyle = '#918ba9';
-    ctx.fillText(
-      index + 1,
-      point.x,
-      bottom + 19
-    );
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+
+  /* ---------- Connection indicator ---------- */
+
+  function renderConnection(connState, connection, errorMsg) {
+    const el = $("#connStatus");
+    const txt = $("#connText");
+    if (!el || !txt) return;
+
+    el.dataset.state = connection;
+    switch (connection) {
+      case "connecting":
+        txt.textContent = "در حال اتصال…";
+        break;
+      case "ok":
+        txt.textContent = "اتصال موفق";
+        break;
+      case "error":
+        txt.textContent = "خطا در دریافت اطلاعات";
+        break;
+      default:
+        txt.textContent = "آماده";
+    }
+    if (errorMsg) el.title = errorMsg;
+  }
+
+  /* ---------- Stat cards ---------- */
+
+  function renderStats(stats) {
+    $("#statStudents").textContent = stats.studentCount ? faNum(stats.studentCount) : "—";
+    $("#statExams").textContent    = stats.totalExams === null ? "—" : faNum(stats.totalExams);
+    $("#statAvg").textContent      = stats.avgPct === null ? "—" : fmtPct(stats.avgPct);
+  }
+
+  /* ---------- Last updated ---------- */
+
+  function renderLastUpdated(ts) {
+    const el = $("#lastUpdate");
+    if (!el) return;
+    el.textContent = ts ? `آخرین بروزرسانی: ${fmtTime(ts)}` : "آخرین بروزرسانی: —";
+  }
+
+  /* ---------- Students list ---------- */
+
+  function renderStudentsList(students, selectedName) {
+    const list = $("#studentsList");
+    const empty = $("#studentsEmpty");
+    const badge = $("#studentsCountBadge");
+    if (!list) return;
+
+    badge.textContent = faNum(students.length);
+
+    list.innerHTML = students.map((s) => {
+      const profile = s.profile || {};
+      const examCount = Number(profile.examCount);
+      const avgPct = Number(profile.averagePercentage);
+      const hasAvg = Number.isFinite(avgPct);
+
+      return `
+        <li class="student-item ${s.name === selectedName ? "active" : ""}"
+            role="option"
+            aria-selected="${s.name === selectedName}"
+            data-name="${escapeHtml(s.name)}"
+            tabindex="0">
+          <div class="s-info">
+            <span class="s-name">${escapeHtml(s.name)}</span>
+            <span class="s-sub">${Number.isFinite(examCount) ? faNum(examCount) + " آزمون" : "بدون داده"}</span>
+          </div>
+          <span class="s-pct ${hasAvg ? "" : "na"}">${hasAvg ? fmtPct(avgPct) : "—"}</span>
+        </li>
+      `;
+    }).join("");
+
+    empty.hidden = students.length > 0;
+  }
+
+  /* ---------- Profile ---------- */
+
+  function renderProfile(profile, name) {
+    const placeholder = $("#profilePlaceholder");
+    const content = $("#profileContent");
+    if (!profile) {
+      placeholder.hidden = false;
+      content.hidden = true;
+      return;
+    }
+    placeholder.hidden = true;
+    content.hidden = false;
+
+    const displayName = profile.name || name || "—";
+    const examCount = Number(profile.examCount);
+    const avgPct = Number(profile.averagePercentage);
+    const best = Number(profile.bestScore);
+    const last = Number(profile.lastScore);
+
+    $("#profileName").textContent = displayName;
+    $("#profileMeta").textContent = "پرونده تحلیلی دانش‌آموز";
+    $("#profileAvatar").textContent = displayName.trim().charAt(0) || "؟";
+
+    $("#mExamCount").textContent = Number.isFinite(examCount) ? faNum(examCount) : "—";
+    $("#mAvgPct").textContent    = Number.isFinite(avgPct)    ? fmtPct(avgPct)  : "—";
+    $("#mBest").textContent      = Number.isFinite(best)      ? faNum(best, 2)  : "—";
+    $("#mLast").textContent      = Number.isFinite(last)      ? faNum(last, 2)  : "—";
+  }
+
+  /* ---------- History table ---------- */
+
+  function renderHistory(profile) {
+    const tbody = $("#historyBody");
+    if (!tbody) return;
+    const history = Array.isArray(profile?.history) ? profile.history : [];
+
+    if (!history.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="na" style="text-align:center;padding:18px;">تاریخچه‌ای ثبت نشده است.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = history.map((row, i) => {
+      const score = Number(row.score);
+      const pct = Number(row.percentage);
+      const hasScore = row.score !== null && row.score !== undefined && Number.isFinite(score);
+      const hasPct = row.percentage !== null && row.percentage !== undefined && Number.isFinite(pct);
+      const date = row.date ? escapeHtml(String(row.date)) : null;
+
+      return `
+        <tr>
+          <td>${faNum(i + 1)}</td>
+          <td>${date ? date : `<span class="na">—</span>`}</td>
+          <td>${hasScore ? faNum(score, 2) : `<span class="na">—</span>`}</td>
+          <td>
+            ${hasPct
+              ? `<span class="pct-pill ${pct < 50 ? "warn" : ""}">${fmtPct(pct)}</span>`
+              : `<span class="na">—</span>`}
+          </td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  /* ---------- Toast ---------- */
+
+  let toastTimer = null;
+  function showToast(msg, type = "error") {
+    const el = $("#toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.toggle("ok", type === "ok");
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 5000);
+  }
+
+  /* ---------- Busy state ---------- */
+
+  function setBusy(isBusy) {
+    const btn = $("#btnRefresh");
+    if (!btn) return;
+    btn.disabled = isBusy;
+    btn.classList.toggle("spinning", isBusy);
+  }
+
+  /* ---------- Export ---------- */
+
+  global.COMI_UI = Object.freeze({
+    $, $$,
+    faNum, fmtPct, fmtTime, escapeHtml,
+    renderConnection, renderStats, renderLastUpdated,
+    renderStudentsList, renderProfile, renderHistory,
+    showToast, setBusy
   });
-}
+})(window);</script>
+  <script src="js/chart.js">/* ============================================================
+   COMI – Canvas line chart (no external libraries).
+   ============================================================ */
+(function (global) {
+  "use strict";
 
-function showAllStudents() {
+  const COLORS = {
+    line: "#19D7F2",
+    line2: "#477CFF",
+    grid: "rgba(135,147,173,0.14)",
+    text: "#8793AD",
+    point: "#42E6AD",
+    pointStroke: "#080B14"
+  };
 
-  selectedStudent = null;
-  renderDashboard();
+  class LineChart {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d");
+      this.points = []; // [{x:index, y:value, label}]
+      this.dpr = Math.max(1, window.devicePixelRatio || 1);
+      this.resizeObserver = null;
+      this._onResize = this._onResize.bind(this);
+      this._attachResize();
+    }
 
-}
+    _attachResize() {
+      if (typeof ResizeObserver !== "undefined") {
+        this.resizeObserver = new ResizeObserver(this._onResize);
+        this.resizeObserver.observe(this.canvas.parentElement || this.canvas);
+      } else {
+        window.addEventListener("resize", this._onResize);
+      }
+    }
 
-window.addEventListener('resize', () => {
+    _onResize() {
+      const rect = this.canvas.getBoundingClientRect();
+      const w = Math.max(0, Math.floor(rect.width));
+      const h = Math.max(0, Math.floor(rect.height));
+      if (w === 0 || h === 0) return;
+      this.canvas.width = w * this.dpr;
+      this.canvas.height = h * this.dpr;
+      this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+      this.draw();
+    }
 
-  if (!selectedStudent || !dashboardData) return;
+    setData(points) {
+      this.points = Array.isArray(points) ? points.filter((p) => Number.isFinite(p.y)) : [];
+      this._onResize();
+    }
 
-  const student = dashboardData.students.find(
-    item => item.name === selectedStudent
-  );
+    clear() {
+      this.points = [];
+      const rect = this.canvas.getBoundingClientRect();
+      this.ctx.clearRect(0, 0, rect.width, rect.height);
+    }
 
-  if (student) drawChart(student);
+    draw() {
+      const ctx = this.ctx;
+      const rect = this.canvas.getBoundingClientRect();
+      const W = rect.width;
+      const H = rect.height;
+      if (W === 0 || H === 0) return;
 
-});
+      ctx.clearRect(0, 0, W, H);
 
-loadDashboard();
+      const pad = { top: 26, right: 18, left: 18, bottom: 30 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
 
-</script>
+      const pts = this.points;
+      if (pts.length === 0) {
+        ctx.fillStyle = COLORS.text;
+        ctx.font = "13px Vazirmatn, Tahoma, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("داده‌ای برای نمایش وجود ندارد.", W / 2, H / 2);
+        return;
+      }
 
+      // Y range with some headroom
+      const ys = pts.map((p) => p.y);
+      let minY = Math.min(...ys);
+      let maxY = Math.max(...ys);
+      if (minY === maxY) { minY -= 1; maxY += 1; }
+      const yPad = (maxY - minY) * 0.12;
+      minY -= yPad; maxY += yPad;
+      if (minY < 0) minY = 0;
+      if (maxY <= minY) maxY = minY + 1;
+
+      const xOf = (i) => pts.length === 1
+        ? pad.left + plotW / 2
+        : pad.left + (i / (pts.length - 1)) * plotW;
+      const yOf = (v) => pad.top + plotH - ((v - minY) / (maxY - minY)) * plotH;
+
+      // horizontal grid + labels
+      ctx.strokeStyle = COLORS.grid;
+      ctx.lineWidth = 1;
+      ctx.fillStyle = COLORS.text;
+      ctx.font = "11px Vazirmatn, Tahoma, sans-serif";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "middle";
+
+      const steps = 4;
+      for (let i = 0; i <= steps; i++) {
+        const v = minY + ((maxY - minY) * i) / steps;
+        const y = yOf(v);
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(W - pad.right, y);
+        ctx.stroke();
+
+        const label = Number(v.toFixed(2)).toString();
+        ctx.fillText(label, W - pad.right + 4, y);
+      }
+
+      // x-axis baseline
+      ctx.strokeStyle = COLORS.grid;
+      ctx.beginPath();
+      ctx.moveTo(pad.left, pad.top + plotH);
+      ctx.lineTo(W - pad.right, pad.top + plotH);
+      ctx.stroke();
+
+      // area fill
+      if (pts.length > 1) {
+        const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+        grad.addColorStop(0, "rgba(25,215,242,0.28)");
+        grad.addColorStop(1, "rgba(25,215,242,0.0)");
+        ctx.beginPath();
+        ctx.moveTo(xOf(0), yOf(pts[0].y));
+        pts.forEach((p, i) => ctx.lineTo(xOf(i), yOf(p.y)));
+        ctx.lineTo(xOf(pts.length - 1), pad.top + plotH);
+        ctx.lineTo(xOf(0), pad.top + plotH);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      // line
+      ctx.beginPath();
+      ctx.strokeStyle = COLORS.line;
+      ctx.lineWidth = 2.4;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      pts.forEach((p, i) => {
+        const x = xOf(i), y = yOf(p.y);
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // points + value labels
+      ctx.font = "11px Vazirmatn, Tahoma, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+
+      pts.forEach((p, i) => {
+        const x = xOf(i);
+        const y = yOf(p.y);
+
+        ctx.beginPath();
+        ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = COLORS.point;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = COLORS.pointStroke;
+        ctx.stroke();
+
+        // value
+        ctx.fillStyle = "#EDF3FF";
+        ctx.fillText(String(Number(p.y.toFixed(2))), x, y - 9);
+
+        // x label (exam index)
+        ctx.fillStyle = COLORS.text;
+        ctx.textBaseline = "top";
+        ctx.fillText(String(i + 1), x, pad.top + plotH + 6);
+      });
+    }
+  }
+
+  global.COMI_CHART = Object.freeze({ LineChart });
+})(window);</script>
+  <script src="js/main.js">/* ============================================================
+   COMI – App bootstrap & orchestration.
+   ============================================================ */
+(function (global) {
+  "use strict";
+
+  const { COMI_API, COMI_STATE, COMI_UI, COMI_CHART } = global;
+  const { getAllProfiles, getStudents, ApiError } = COMI_API;
+  const State = COMI_STATE;
+  const UI = COMI_UI;
+
+  let chart = null;
+
+  /* ---------- Data loading ---------- */
+
+  async function loadData(isManual = false) {
+    if (State.get().loading) return;
+
+    State.patch({
+      loading: true,
+      connection: "connecting",
+      globalError: null
+    });
+    UI.setBusy(true);
+    UI.renderConnection(State.get(), "connecting", null);
+
+    try {
+      const names = await getStudents();
+
+      if (!names.length) {
+        State.patch({
+          rawStudents: [],
+          errors: [],
+          connection: "ok",
+          lastUpdated: new Date(),
+          loading: false
+        });
+        UI.renderConnection(State.get(), "ok", null);
+        UI.showToast("فهرست دانش‌آموزان از سرور خالی است.", "error");
+        renderAll();
+        return;
+      }
+
+      const { profiles, errors } = await getAllProfiles(names);
+
+      // Preserve previous selection if it still exists
+      const prevSelected = State.get().selectedName;
+      const stillExists = prevSelected && profiles.some((p) => p?.name === prevSelected);
+      const selectedName = stillExists
+        ? prevSelected
+        : (profiles[0]?.name ?? names[0] ?? null);
+
+      State.patch({
+        rawStudents: profiles.map((p, i) => ({
+          name: p?.name || names[i],
+          profile: p
+        })),
+        errors: errors.map((e) => ({ name: e.name, message: e.error?.message || "خطای نامشخص" })),
+        selectedName,
+        connection: "ok",
+        lastUpdated: new Date(),
+        loading: false
+      });
+
+      UI.renderConnection(State.get(), "ok", null);
+      UI.showToast("اطلاعات با موفقیت بروزرسانی شد.", "ok");
+      renderAll();
+
+      if (errors.length) {
+        const names = errors.map((e) => e.name).join(", ");
+        UI.showToast(`${errors.length} پرونده دریافت نشد: ${names}`, "error");
+      }
+    } catch (err) {
+      const msg = err instanceof ApiError ? err.message : (err?.message || "خطای نامشخص");
+      State.patch({
+        connection: "error",
+        loading: false,
+        globalError: msg
+      });
+      UI.renderConnection(State.get(), "error", msg);
+      UI.showToast(msg, "error");
+      // keep last successful data on screen – don't wipe it
+      renderAll();
+    } finally {
+      UI.setBusy(false);
+    }
+  }
+
+  /* ---------- Rendering ---------- */
+
+  function renderAll() {
+    const s = State.get();
+    const stats = State.getStats();
+    UI.renderStats(stats);
+    UI.renderLastUpdated(s.lastUpdated);
+
+    const filtered = State.getFilteredStudents();
+    UI.renderStudentsList(filtered, s.selectedName);
+
+    const profile = State.getSelectedProfile();
+    UI.renderProfile(profile, s.selectedName);
+    UI.renderHistory(profile || null);
+
+    updateChart(profile);
+  }
+
+  function updateChart(profile) {
+    if (!chart) return;
+    const history = Array.isArray(profile?.history) ? profile.history : [];
+    const points = history
+      .map((row, i) => {
+        const v = Number(row.score);
+        return Number.isFinite(v) ? { x: i, y: v, label: row.date } : null;
+      })
+      .filter(Boolean);
+    chart.setData(points);
+  }
+
+  /* ---------- Event wiring ---------- */
+
+  function selectStudent(name) {
+    State.patch({ selectedName: name });
+    renderAll();
+  }
+
+  function wireEvents() {
+    // Students list (event delegation)
+    const list = UI.$("#studentsList");
+    list.addEventListener("click", (e) => {
+      const item = e.target.closest(".student-item");
+      if (!item) return;
+      selectStudent(item.dataset.name);
+    });
+    list.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const item = e.target.closest(".student-item");
+      if (!item) return;
+      e.preventDefault();
+      selectStudent(item.dataset.name);
+    });
+
+    // Search
+    const search = UI.$("#searchInput");
+    search.addEventListener("input", (e) => {
+      State.patch({ searchQuery: e.target.value });
+      const filtered = State.getFilteredStudents();
+      UI.renderStudentsList(filtered, State.get().selectedName);
+    });
+
+    // Refresh
+    UI.$("#btnRefresh").addEventListener("click", () => loadData(true));
+  }
+
+  /* ---------- Init ---------- */
+
+  function init() {
+    // Init chart
+    chart = new COMI_CHART.LineChart(UI.$("#scoreChart"));
+
+    // Initial UI
+    UI.renderConnection(State.get(), "idle", null);
+    wireEvents();
+
+    // Subscribe to state changes for connection status (optional reactive)
+    State.subscribe((s) => {
+      UI.renderConnection(s, s.connection, s.globalError);
+    });
+
+    // Kick off first load
+    loadData(false);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+})(window);</script>
 </body>
 </html>
