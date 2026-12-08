@@ -1,0 +1,861 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>COMI Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #0c0b18;
+      --panel: #151426;
+      --panel2: #1c1a32;
+      --border: #2a2745;
+      --purple: #9475ff;
+      --purple2: #6d4de6;
+      --text: #f3f0ff;
+      --muted: #9994b5;
+      --green: #4dd6a0;
+      --red: #ff7189;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: #111020;
+      border-left: 1px solid var(--border);
+      padding: 28px 18px;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      font-size: 27px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      color: #b7a4ff;
+      margin-bottom: 5px;
+    }
+
+    .logo-sub {
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 42px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .nav-title {
+      color: #77718f;
+      font-size: 11px;
+      margin: 24px 12px 12px;
+    }
+
+    .nav-item {
+      padding: 14px;
+      border-radius: 12px;
+      color: #c9c3e3;
+      background: rgba(148,117,255,.13);
+      border: 1px solid rgba(148,117,255,.18);
+      font-size: 13px;
+    }
+
+    .sidebar-footer {
+      margin-top: 70px;
+      color: #77718f;
+      font-size: 11px;
+      line-height: 2;
+    }
+
+    .main {
+      flex: 1;
+      min-width: 0;
+      padding: 32px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      font-size: 25px;
+      margin: 0 0 9px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .status {
+      background: rgba(77,214,160,.1);
+      color: var(--green);
+      border: 1px solid rgba(77,214,160,.2);
+      border-radius: 30px;
+      padding: 9px 14px;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 17px;
+      margin-bottom: 25px;
+    }
+
+    .stat-card {
+      background: linear-gradient(140deg, #1d1a37, #151426);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 23px;
+      min-height: 130px;
+    }
+
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+
+    .stat-value {
+      font-size: 29px;
+      font-weight: bold;
+      color: #c2b1ff;
+    }
+
+    .stat-note {
+      color: #77718f;
+      font-size: 10px;
+      margin-top: 8px;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(260px, .85fr) minmax(0, 1.8fr);
+      gap: 18px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      padding: 22px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 19px;
+    }
+
+    h2 {
+      font-size: 15px;
+      margin: 0;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .search {
+      width: 100%;
+      background: #0f0e1c;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      color: white;
+      outline: none;
+      margin-bottom: 15px;
+      font-size: 12px;
+    }
+
+    .search:focus {
+      border-color: var(--purple);
+    }
+
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 530px;
+      overflow-y: auto;
+    }
+
+    .student {
+      background: var(--panel2);
+      border: 1px solid transparent;
+      padding: 14px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: .2s;
+    }
+
+    .student:hover, .student.active {
+      border-color: var(--purple);
+      background: #282244;
+    }
+
+    .student-name {
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .student-exams {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 6px;
+    }
+
+    .student-score {
+      color: var(--green);
+      font-size: 12px;
+      direction: ltr;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 35px 10px;
+      font-size: 12px;
+    }
+
+    .profile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .profile-name {
+      font-size: 20px;
+      font-weight: bold;
+    }
+
+    .profile-tag {
+      background: rgba(148,117,255,.13);
+      color: #b9a7ff;
+      border-radius: 30px;
+      padding: 8px 13px;
+      font-size: 10px;
+    }
+
+    .profile-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .mini-stat {
+      background: var(--panel2);
+      border-radius: 12px;
+      padding: 15px 10px;
+    }
+
+    .mini-label {
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .mini-value {
+      font-size: 20px;
+      font-weight: bold;
+      color: #c1adff;
+    }
+
+    .chart-box {
+      background: #111020;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 17px;
+      margin-bottom: 20px;
+    }
+
+    .chart-title {
+      font-size: 12px;
+      margin-bottom: 15px;
+    }
+
+    canvas {
+      width: 100%;
+      height: 190px;
+      display: block;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      text-align: right;
+      padding: 13px 10px;
+      border-bottom: 1px solid var(--border);
+      font-weight: normal;
+    }
+
+    td {
+      padding: 14px 10px;
+      border-bottom: 1px solid #25223c;
+    }
+
+    .good {
+      color: var(--green);
+    }
+
+    .loading {
+      text-align: center;
+      padding: 80px 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .error {
+      color: var(--red);
+      text-align: center;
+      padding: 25px;
+      font-size: 12px;
+    }
+
+    .back-btn {
+      display: none;
+      background: var(--panel2);
+      border: 1px solid var(--border);
+      color: white;
+      padding: 10px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 11px;
+      margin-bottom: 15px;
+    }
+
+    @media(max-width: 850px) {
+      .sidebar {
+        width: 75px;
+        padding: 25px 10px;
+      }
+
+      .logo {
+        font-size: 17px;
+        text-align: center;
+      }
+
+      .logo-sub, .nav-title, .nav-item span,
+      .sidebar-footer {
+        display: none;
+      }
+
+      .nav-item {
+        text-align: center;
+        font-size: 20px;
+      }
+
+      .main {
+        padding: 22px 15px;
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width: 520px) {
+      .stats {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-card {
+        min-height: 105px;
+      }
+
+      .profile-stats {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      h1 {
+        font-size: 19px;
+      }
+
+      .status {
+        font-size: 9px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="logo">COMI</div>
+    <div class="logo-sub">STUDENT ANALYTICS</div>
+
+    <div class="nav-title">MAIN MENU</div>
+    <div class="nav-item">◈ <span>داشبورد اصلی</span></div>
+
+    <div class="nav-title">SYSTEM</div>
+    <div class="nav-item">◎ <span>مدیریت دانش‌آموزان</span></div>
+
+    <div class="sidebar-footer">
+      COMI Analytics<br>
+      Version 1.0
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <header class="topbar">
+      <div>
+        <h1>داشبورد تحلیلی</h1>
+        <div class="subtitle">
+          مدیریت و تحلیل عملکرد دانش‌آموزان
+        </div>
+      </div>
+
+      <div class="status">● اتصال برقرار است</div>
+    </header>
+
+    <div id="dashboard">
+
+      <div class="loading">در حال دریافت اطلاعات COMI ...</div>
+
+    </div>
+
+  </main>
+
+</div>
+
+<script>
+
+let dashboardData = null;
+let selectedStudent = null;
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function number(value, decimals = 1) {
+  return Number(value || 0).toFixed(decimals);
+}
+
+function loadDashboard() {
+  google.script.run
+    .withSuccessHandler(data => {
+      dashboardData = data;
+      renderDashboard();
+    })
+    .withFailureHandler(error => {
+      document.getElementById('dashboard').innerHTML =
+        '<div class="error">خطا در دریافت اطلاعات: ' +
+        escapeHTML(error.message) + '</div>';
+    })
+    .getDashboardData();
+}
+
+function renderDashboard() {
+
+  const data = dashboardData;
+
+  document.getElementById('dashboard').innerHTML = `
+
+    <section class="stats">
+
+      <div class="stat-card">
+        <div class="stat-label">تعداد دانش‌آموزان</div>
+        <div class="stat-value">${data.studentCount}</div>
+        <div class="stat-note">دانش‌آموزان ثبت‌شده در سیستم</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">تعداد کل آزمون‌ها</div>
+        <div class="stat-value">${data.totalExams}</div>
+        <div class="stat-note">مجموع آزمون‌های ثبت‌شده</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-label">میانگین عملکرد</div>
+        <div class="stat-value">${number(data.averagePercentage)}%</div>
+        <div class="stat-note">میانگین درصد عملکرد دانش‌آموزان</div>
+      </div>
+
+    </section>
+
+    <section class="content-grid">
+
+      <div class="panel">
+
+        <div class="panel-header">
+          <h2>دانش‌آموزان</h2>
+          <span class="count">${data.studentCount} نفر</span>
+        </div>
+
+        <input
+          class="search"
+          id="studentSearch"
+          placeholder="جست‌وجوی نام دانش‌آموز..."
+          oninput="filterStudents()"
+        >
+
+        <div class="student-list" id="studentList"></div>
+
+      </div>
+
+      <div class="panel">
+
+        <div id="profileArea">
+          <div class="empty">
+            <div style="font-size:35px;margin-bottom:15px">◎</div>
+            برای مشاهده پرونده تحلیلی، یک دانش‌آموز را انتخاب کن.
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+  `;
+
+  renderStudentList(data.students);
+
+  if (selectedStudent) {
+    const student = data.students.find(
+      item => item.name === selectedStudent
+    );
+
+    if (student) renderProfile(student);
+  }
+}
+
+function renderStudentList(students) {
+
+  const container = document.getElementById('studentList');
+
+  if (!students.length) {
+    container.innerHTML =
+      '<div class="empty">هنوز دانش‌آموزی ثبت نشده است.</div>';
+    return;
+  }
+
+  container.innerHTML = students.map(student => `
+
+    <div
+      class="student ${selectedStudent === student.name ? 'active' : ''}"
+      data-name="${escapeHTML(student.name)}"
+      onclick="selectStudent('${encodeURIComponent(student.name)}')"
+    >
+
+      <div>
+        <div class="student-name">
+          ${escapeHTML(student.name)}
+        </div>
+
+        <div class="student-exams">
+          ${student.examCount} آزمون ثبت‌شده
+        </div>
+      </div>
+
+      <div class="student-score">
+        ${number(student.averagePercentage)}%
+      </div>
+
+    </div>
+
+  `).join('');
+}
+
+function filterStudents() {
+
+  const query = document.getElementById('studentSearch')
+    .value.toLowerCase().trim();
+
+  const filtered = dashboardData.students.filter(student =>
+    student.name.toLowerCase().includes(query)
+  );
+
+  renderStudentList(filtered);
+}
+
+function selectStudent(encodedName) {
+
+  const name = decodeURIComponent(encodedName);
+
+  const student = dashboardData.students.find(
+    item => item.name === name
+  );
+
+  if (!student) return;
+
+  selectedStudent = name;
+
+  renderStudentList(
+    dashboardData.students.filter(student =>
+      student.name.toLowerCase().includes(
+        document.getElementById('studentSearch').value.toLowerCase().trim()
+      )
+    )
+  );
+
+  renderProfile(student);
+}
+
+function renderProfile(student) {
+
+  const area = document.getElementById('profileArea');
+
+  area.innerHTML = `
+
+    <button class="back-btn" onclick="showAllStudents()">
+      ← بازگشت
+    </button>
+
+    <div class="profile-top">
+      <div class="profile-name">
+        ${escapeHTML(student.name)}
+      </div>
+
+      <div class="profile-tag">پرونده تحلیلی دانش‌آموز</div>
+    </div>
+
+    <div class="profile-stats">
+
+      <div class="mini-stat">
+        <div class="mini-label">تعداد آزمون‌ها</div>
+        <div class="mini-value">${student.examCount}</div>
+      </div>
+
+      <div class="mini-stat">
+        <div class="mini-label">میانگین درصد</div>
+        <div class="mini-value">${number(student.averagePercentage)}%</div>
+      </div>
+
+      <div class="mini-stat">
+        <div class="mini-label">بهترین نمره</div>
+        <div class="mini-value">${student.bestScore}</div>
+      </div>
+
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-title">روند نمرات آزمون‌ها</div>
+      <canvas id="scoreChart"></canvas>
+    </div>
+
+    <div class="panel-header">
+      <h2>تاریخچه آزمون‌ها</h2>
+      <span class="count">${student.history.length} رکورد</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ردیف</th>
+            <th>تاریخ آزمون</th>
+            <th>نمره</th>
+            <th>درصد</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${student.history.map((exam, index) => `
+
+            <tr>
+              <td>${index + 1}</td>
+              <td>${escapeHTML(exam.date)}</td>
+              <td>${escapeHTML(exam.score)} از ${escapeHTML(exam.total)}</td>
+              <td class="good">${escapeHTML(exam.percentage)}</td>
+            </tr>
+
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+
+  `;
+
+  drawChart(student);
+}
+
+function drawChart(student) {
+
+  const canvas = document.getElementById('scoreChart');
+
+  if (!canvas) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const width = Math.max(rect.width, 250);
+  const height = 190;
+  const ratio = window.devicePixelRatio || 1;
+
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+
+  const ctx = canvas.getContext('2d');
+
+  ctx.scale(ratio, ratio);
+
+  const values = student.history.map(exam =>
+    Number(exam.score) || 0
+  );
+
+  const maximum = Math.max(
+    1,
+    ...student.history.map(exam => Number(exam.total) || 0)
+  );
+
+  const left = 32;
+  const right = width - 18;
+  const top = 18;
+  const bottom = height - 32;
+
+  const chartHeight = bottom - top;
+  const chartWidth = right - left;
+
+  ctx.font = '10px Tahoma';
+  ctx.textAlign = 'right';
+
+  for (let i = 0; i <= 4; i++) {
+
+    const y = top + chartHeight * i / 4;
+
+    ctx.strokeStyle = '#292640';
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(right, y);
+    ctx.stroke();
+
+    ctx.fillStyle = '#918ba9';
+
+    ctx.fillText(
+      number(maximum * (1 - i / 4), 0),
+      left - 7,
+      y + 3
+    );
+  }
+
+  if (!values.length) return;
+
+  const points = values.map((value, index) => {
+
+    const x = values.length === 1
+      ? (left + right) / 2
+      : left + chartWidth * index / (values.length - 1);
+
+    const y = bottom - (value / maximum) * chartHeight;
+
+    return {x, y};
+  });
+
+  ctx.beginPath();
+
+  points.forEach((point, index) => {
+    if (index === 0) ctx.moveTo(point.x, point.y);
+    else ctx.lineTo(point.x, point.y);
+  });
+
+  ctx.strokeStyle = '#a48aff';
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  points.forEach((point, index) => {
+
+    ctx.beginPath();
+    ctx.arc(point.x, point.y, 4, 0, Math.PI * 2);
+
+    ctx.fillStyle = '#b7a1ff';
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.textAlign = 'center';
+    ctx.fillText(
+      values[index],
+      point.x,
+      point.y - 12
+    );
+
+    ctx.fillStyle = '#918ba9';
+    ctx.fillText(
+      index + 1,
+      point.x,
+      bottom + 19
+    );
+  });
+}
+
+function showAllStudents() {
+
+  selectedStudent = null;
+  renderDashboard();
+
+}
+
+window.addEventListener('resize', () => {
+
+  if (!selectedStudent || !dashboardData) return;
+
+  const student = dashboardData.students.find(
+    item => item.name === selectedStudent
+  );
+
+  if (student) drawChart(student);
+
+});
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>
